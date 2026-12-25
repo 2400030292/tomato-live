@@ -3,51 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tomato Live — Dispatch & Tracking</title>
+  <title>Tomato Live — Order &amp; Live Tracking</title>
   <style>
+    * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    h1 { color: #f43f5e; margin-bottom: 4px; }
-    .sub { color: #94a3b8; margin-bottom: 24px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    button { background: #f43f5e; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { color: #f43f5e; margin: 0; font-size: 28px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    h3 { margin-top: 0; color: #f8fafc; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 4px; margin-top: 10px; }
+    input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    button { background: #f43f5e; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 14px; width: 100%; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.sec { background: #334155; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #0ea5e9; color: #0f172a; font-weight: 700; font-size: 13px; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #38bdf8; }
-    a { color: #38bdf8; }
+    button.sec { background: #0ea5e9; color: #0f172a; }
+    .stepper { display: flex; justify-content: space-between; margin: 16px 0; gap: 6px; }
+    .step { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; background: #0f172a; font-size: 12px; font-weight: 600; color: #64748b; border: 1px solid #334155; }
+    .step.active { background: #0ea5e9; color: #0f172a; border-color: #0ea5e9; }
+    .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 14px; }
+    .chat-box { background: #0f172a; border-radius: 8px; padding: 12px; min-height: 70px; margin-top: 12px; font-size: 14px; color: #38bdf8; }
+    a { color: #38bdf8; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>🍅 Tomato Live</h1>
-    <div class="sub">Real-Time Order Dispatch &amp; SSE Tracking · <a href="/docs" target="_blank">OpenAPI Docs (/docs)</a></div>
+    <div class="header">
+      <div>
+        <h1>🍅 Tomato Live</h1>
+        <div style="color:#94a3b8;font-size:14px;">Real-Time Order Dispatch &amp; Live Tracking</div>
+      </div>
+      <a href="/docs" target="_blank">OpenAPI Docs →</a>
+    </div>
 
-    <div class="card">
-      <h3>Interactive Demo Flow</h3>
-      <div class="row">
-        <button onclick="spawnActors()">1. Spawn Actors</button>
-        <button id="btnOrder" onclick="placeOrder()" disabled>2. Place Order</button>
-        <button id="btnReady" onclick="markReady()" disabled>3. Ready &amp; Dispatch</button>
-        <button id="btnTrack" class="sec" onclick="startTracking()" disabled>4. Live SSE Track</button>
-        <button id="btnAsk" class="sec" onclick="askSupport()" disabled>5. AI Support</button>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Place Order</h3>
+        <button id="btnActors" class="sec" onclick="spawnActors()">Initialize Demo Restaurant &amp; Rider</button>
+        <label>Food Item</label>
+        <input id="itemName" value="Hyderabadi Biryani" />
+        <label>Quantity</label>
+        <input id="itemQty" type="number" value="1" min="1" />
+        <label>Unit Price (₹)</label>
+        <input id="itemPrice" type="number" value="250" min="1" />
+        <button id="btnOrder" onclick="placeOrder()" disabled>Place Order</button>
+      </div>
+
+      <div class="card">
+        <h3>2. Live Order Tracking</h3>
+        <div class="stepper">
+          <div id="s-PLACED" class="step">PLACED</div>
+          <div id="s-ACCEPTED" class="step">ACCEPTED</div>
+          <div id="s-READY" class="step">READY</div>
+          <div id="s-PICKED_UP" class="step">PICKED UP</div>
+          <div id="s-DELIVERED" class="step">DELIVERED</div>
+        </div>
+        <div class="metric"><span>Order ID</span><strong id="mOrderId">—</strong></div>
+        <div class="metric"><span>Total</span><strong id="mTotal">—</strong></div>
+        <div class="metric"><span>Rider Location</span><strong id="mLoc">Waiting for rider...</strong></div>
+        <div class="metric"><span>Live ETA</span><strong id="mEta">—</strong></div>
       </div>
     </div>
 
     <div class="card">
-      <h3>Live Order State <span id="statusBadge" class="badge">IDLE</span></h3>
-      <pre id="output">Click "1. Spawn Actors" to begin...</pre>
+      <h3>3. AI Customer Support</h3>
+      <div style="display:flex;gap:10px;">
+        <input id="askInput" value="Where is my order?" placeholder="Ask about your order..." />
+        <button id="btnAsk" style="width:180px;margin-top:0;" onclick="askSupport()" disabled>Ask AI</button>
+      </div>
+      <div id="chatBox" class="chat-box">Place an order to ask AI support about your live status.</div>
     </div>
   </div>
 
   <script>
     let actors = null, order = null, evtSource = null;
-    const out = document.getElementById('output');
-    const badge = document.getElementById('statusBadge');
-    const log = (msg) => { out.textContent = msg; };
+    const steps = ['PLACED', 'ACCEPTED', 'READY', 'PICKED_UP', 'DELIVERED'];
+
+    function setStep(status) {
+      const idx = steps.indexOf(status);
+      steps.forEach((s, i) => {
+        document.getElementById('s-' + s).classList.toggle('active', i <= idx);
+      });
+    }
 
     async function spawnActors() {
+      const btn = document.getElementById('btnActors');
+      btn.textContent = 'Initializing...';
       const res = await fetch('/api/eval/actors', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ riders: 1, restaurants: 1, customers: 1, near: { lat: 12.9716, lng: 77.5946 }, rider_capacity: 2 })
@@ -58,40 +100,38 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.riders[0].token}` },
         body: JSON.stringify({ lat: 12.9720, lng: 77.5950 })
       });
-      badge.textContent = 'ACTORS READY';
+      btn.textContent = '✓ Restaurant & Rider Ready';
       document.getElementById('btnOrder').disabled = false;
-      log(JSON.stringify(actors, null, 2));
     }
 
     async function placeOrder() {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.customers[0].token}`, 'Idempotency-Key': 'ui-' + Date.now() },
-        body: JSON.stringify({ restaurantId: actors.restaurants[0].id, deliveryLat: 12.9800, deliveryLng: 77.6000, items: [{ name: 'Biryani', quantity: 1, unitPrice: 250 }] })
+        body: JSON.stringify({
+          restaurantId: actors.restaurants[0].id,
+          deliveryLat: 12.9800, deliveryLng: 77.6000,
+          items: [{ name: document.getElementById('itemName').value, quantity: Number(document.getElementById('itemQty').value), unitPrice: Number(document.getElementById('itemPrice').value) }]
+        })
       });
       order = await res.json();
-      badge.textContent = order.status;
-      document.getElementById('btnReady').disabled = false;
-      document.getElementById('btnTrack').disabled = false;
+      document.getElementById('mOrderId').textContent = order.id.slice(0, 8) + '...';
+      document.getElementById('mTotal').textContent = '₹' + order.total;
       document.getElementById('btnAsk').disabled = false;
-      log(JSON.stringify(order, null, 2));
-    }
-
-    async function markReady() {
-      await fetch(`/api/orders/${order.id}/status`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.restaurants[0].token}` },
-        body: JSON.stringify({ status: 'READY' })
-      }).catch(() => {});
-      log('Order marked READY (or requires payment webhook first).');
+      setStep(order.status);
+      startTracking();
     }
 
     function startTracking() {
       if (evtSource) evtSource.close();
       evtSource = new EventSource(`/api/orders/${order.id}/track`);
       evtSource.addEventListener('tracking', (e) => {
-        const data = JSON.parse(e.data);
-        badge.textContent = data.status;
-        log('SSE Tracking Event:\n' + JSON.stringify(data, null, 2));
+        const d = JSON.parse(e.data);
+        setStep(d.status);
+        if (d.riderLat && d.riderLng) {
+          document.getElementById('mLoc').textContent = `${d.riderLat.toFixed(4)}, ${d.riderLng.toFixed(4)}`;
+        }
+        document.getElementById('mEta').textContent = d.etaMinutes >= 0 ? `${d.etaMinutes} mins` : 'Calculating...';
       });
     }
 
@@ -99,9 +139,10 @@
       const res = await fetch('/api/support/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.customers[0].token}` },
-        body: JSON.stringify({ orderId: order.id, question: 'Where is my order?' })
+        body: JSON.stringify({ orderId: order.id, question: document.getElementById('askInput').value })
       });
-      log(JSON.stringify(await res.json(), null, 2));
+      const data = await res.json();
+      document.getElementById('chatBox').textContent = data.answer;
     }
   </script>
 </body>
