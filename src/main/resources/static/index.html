@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Live — Dispatch & Tracking</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { color: #f43f5e; margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button { background: #f43f5e; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.sec { background: #334155; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #0ea5e9; color: #0f172a; font-weight: 700; font-size: 13px; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #38bdf8; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍅 Tomato Live</h1>
+    <div class="sub">Real-Time Order Dispatch &amp; SSE Tracking · <a href="/docs" target="_blank">OpenAPI Docs (/docs)</a></div>
+
+    <div class="card">
+      <h3>Interactive Demo Flow</h3>
+      <div class="row">
+        <button onclick="spawnActors()">1. Spawn Actors</button>
+        <button id="btnOrder" onclick="placeOrder()" disabled>2. Place Order</button>
+        <button id="btnReady" onclick="markReady()" disabled>3. Ready &amp; Dispatch</button>
+        <button id="btnTrack" class="sec" onclick="startTracking()" disabled>4. Live SSE Track</button>
+        <button id="btnAsk" class="sec" onclick="askSupport()" disabled>5. AI Support</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Live Order State <span id="statusBadge" class="badge">IDLE</span></h3>
+      <pre id="output">Click "1. Spawn Actors" to begin...</pre>
+    </div>
+  </div>
+
+  <script>
+    let actors = null, order = null, evtSource = null;
+    const out = document.getElementById('output');
+    const badge = document.getElementById('statusBadge');
+    const log = (msg) => { out.textContent = msg; };
+
+    async function spawnActors() {
+      const res = await fetch('/api/eval/actors', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ riders: 1, restaurants: 1, customers: 1, near: { lat: 12.9716, lng: 77.5946 }, rider_capacity: 2 })
+      });
+      actors = await res.json();
+      await fetch(`/api/riders/${actors.riders[0].id}/location`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.riders[0].token}` },
+        body: JSON.stringify({ lat: 12.9720, lng: 77.5950 })
+      });
+      badge.textContent = 'ACTORS READY';
+      document.getElementById('btnOrder').disabled = false;
+      log(JSON.stringify(actors, null, 2));
+    }
+
+    async function placeOrder() {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.customers[0].token}`, 'Idempotency-Key': 'ui-' + Date.now() },
+        body: JSON.stringify({ restaurantId: actors.restaurants[0].id, deliveryLat: 12.9800, deliveryLng: 77.6000, items: [{ name: 'Biryani', quantity: 1, unitPrice: 250 }] })
+      });
+      order = await res.json();
+      badge.textContent = order.status;
+      document.getElementById('btnReady').disabled = false;
+      document.getElementById('btnTrack').disabled = false;
+      document.getElementById('btnAsk').disabled = false;
+      log(JSON.stringify(order, null, 2));
+    }
+
+    async function markReady() {
+      await fetch(`/api/orders/${order.id}/status`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.restaurants[0].token}` },
+        body: JSON.stringify({ status: 'READY' })
+      }).catch(() => {});
+      log('Order marked READY (or requires payment webhook first).');
+    }
+
+    function startTracking() {
+      if (evtSource) evtSource.close();
+      evtSource = new EventSource(`/api/orders/${order.id}/track`);
+      evtSource.addEventListener('tracking', (e) => {
+        const data = JSON.parse(e.data);
+        badge.textContent = data.status;
+        log('SSE Tracking Event:\n' + JSON.stringify(data, null, 2));
+      });
+    }
+
+    async function askSupport() {
+      const res = await fetch('/api/support/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.customers[0].token}` },
+        body: JSON.stringify({ orderId: order.id, question: 'Where is my order?' })
+      });
+      log(JSON.stringify(await res.json(), null, 2));
+    }
+  </script>
+</body>
+</html>
