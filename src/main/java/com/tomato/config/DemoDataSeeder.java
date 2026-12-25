@@ -28,7 +28,7 @@ public class DemoDataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (restaurantRepository.count() > 0) {
+        if (userRepository.existsByEmail("customer")) {
             return;
         }
         String pass = passwordEncoder.encode("demo1234");
@@ -41,6 +41,14 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         User riderUser = userRepository.save(User.builder().email("demo.rider@tomato.test").passwordHash(pass).role(Role.RIDER).build());
         riderRepository.save(Rider.builder().user(riderUser).name("Arjun (Demo Rider)").capacity(2).build());
+
+        String simplePass = passwordEncoder.encode("1234");
+        User c2 = userRepository.save(User.builder().email("customer").passwordHash(simplePass).role(Role.CUSTOMER).build());
+        customerRepository.save(Customer.builder().user(c2).name("Maya Lin").lat(12.9800).lng(77.6000).build());
+        User r2 = userRepository.save(User.builder().email("restaurant").passwordHash(simplePass).role(Role.RESTAURANT).build());
+        restaurantRepository.save(Restaurant.builder().user(r2).name("Osteria Pomodoro").lat(12.9716).lng(77.5946).build());
+        User d2 = userRepository.save(User.builder().email("rider").passwordHash(simplePass).role(Role.RIDER).build());
+        riderRepository.save(Rider.builder().user(d2).name("Marco Rossi").capacity(2).build());
 
         log.info("Seeded demo customer, restaurant (Spice Garden), and rider (Arjun)");
     }

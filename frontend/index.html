@@ -3,9 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tomato Live — Order &amp; Live Tracking</title>
+    <title>Tomato Live — Real-Time Order Dispatch &amp; Tracking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#A40507',
+              'primary-hover': '#C8281E',
+              surface: '#FBF9F5',
+              card: '#FFFFFF',
+              ink: '#1B1C1A',
+              muted: '#5B403C',
+              border: '#E4BEB8'
+            },
+            fontFamily: {
+              headline: ['Fraunces', 'serif'],
+              body: ['Inter', 'sans-serif'],
+              mono: ['IBM Plex Mono', 'monospace']
+            }
+          }
+        }
+      };
+    </script>
   </head>
-  <body>
+  <body class="bg-surface text-ink font-body">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

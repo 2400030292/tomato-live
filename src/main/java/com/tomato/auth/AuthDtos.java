@@ -31,7 +31,7 @@ public class AuthDtos {
 
     @Data
     public static class LoginRequest {
-        @Email @NotBlank
+        @NotBlank
         private String email;
 
         @NotBlank

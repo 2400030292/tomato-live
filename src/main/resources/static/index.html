@@ -3,47 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tomato Live — Multi-Role Dispatch &amp; Tracking</title>
+  <title>Tomato Live — Real-Time Food Delivery</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    h1 { color: #f43f5e; margin: 0; font-size: 28px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    h3 { margin-top: 0; color: #f8fafc; font-size: 16px; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; margin-top: 10px; }
-    input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-    button { background: #f43f5e; color: white; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 10px; width: 100%; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; }
+    .topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #e23744; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+    .hero { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    h3 { margin: 0 0 14px; font-size: 16px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin: 10px 0 4px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; }
+    input:focus { outline: none; border-color: #e23744; }
+    button { background: #e23744; color: #ffffff; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 12px; width: 100%; transition: 0.15s; }
+    button:hover:not(:disabled) { filter: brightness(0.95); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.sec { background: #0ea5e9; color: #0f172a; }
-    button.green { background: #10b981; color: #0f172a; }
-    .stepper { display: flex; justify-content: space-between; margin: 12px 0; gap: 6px; }
-    .step { flex: 1; text-align: center; padding: 7px 4px; border-radius: 8px; background: #0f172a; font-size: 11px; font-weight: 600; color: #64748b; border: 1px solid #334155; }
-    .step.active { background: #0ea5e9; color: #0f172a; border-color: #0ea5e9; }
-    .metric { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #334155; font-size: 13px; }
-    .chat-box { background: #0f172a; border-radius: 8px; padding: 12px; min-height: 60px; margin-top: 10px; font-size: 13px; color: #38bdf8; }
-    a { color: #38bdf8; text-decoration: none; }
+    button.sec { background: #0f172a; color: #ffffff; }
+    button.green { background: #16a34a; color: #ffffff; }
+    .stepper { display: flex; justify-content: space-between; margin: 14px 0 18px; gap: 8px; }
+    .step { flex: 1; text-align: center; padding: 9px 4px; border-radius: 10px; background: #f1f5f9; font-size: 11px; font-weight: 700; color: #64748b; border: 1px solid #e2e8f0; }
+    .step.active { background: #fef2f2; color: #e23744; border-color: #e23744; }
+    .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .chat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 60px; margin-top: 12px; font-size: 14px; color: #0f172a; }
+    a { color: #e23744; font-weight: 600; text-decoration: none; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>🍅 Tomato Live</h1>
-        <div style="color:#94a3b8;font-size:13px;">Multi-Role Order Dispatch &amp; Live SSE Tracking</div>
-      </div>
-      <a href="/docs" target="_blank">OpenAPI Docs →</a>
-    </div>
+  <header class="topbar">
+    <div class="brand">🍅 Tomato Live</div>
+    <a href="/docs" target="_blank">OpenAPI Docs →</a>
+  </header>
 
-    <div class="card">
-      <button id="btnActors" class="sec" style="margin-top:0;" onclick="spawnActors()">1. Initialize Demo Actors (Customer, Restaurant, Rider)</button>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <div style="font-weight:700;font-size:17px;">Live Order Dispatch &amp; Tracking Demo</div>
+        <div style="color:#64748b;font-size:13px;">Spice Garden · Arjun (Rider) · Real-time Redis GEO + Streams + SSE</div>
+      </div>
+      <button id="btnActors" class="sec" style="width:auto;margin-top:0;" onclick="spawnActors()">1. Initialize Demo Actors</button>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h3>🛒 Customer Role</h3>
+        <h3>🛒 Customer — Place Order</h3>
         <label>Food Item</label>
         <input id="itemName" value="Hyderabadi Biryani" />
         <label>Quantity</label>
@@ -54,15 +58,15 @@
       </div>
 
       <div class="card">
-        <h3>🍽️ Restaurant Role</h3>
-        <div class="metric"><span>Restaurant</span><strong id="mRest">—</strong></div>
+        <h3>🍽️ Restaurant — Spice Garden</h3>
+        <div class="metric"><span>Restaurant ID</span><strong id="mRest">—</strong></div>
         <div class="metric"><span>Order Status</span><strong id="mRestStatus">—</strong></div>
         <button id="btnReady" class="sec" onclick="markReady()" disabled>Mark Order READY (Dispatch)</button>
       </div>
 
       <div class="card">
-        <h3>🛵 Rider Role</h3>
-        <div class="metric"><span>Rider</span><strong id="mRider">—</strong></div>
+        <h3>🛵 Rider — Arjun</h3>
+        <div class="metric"><span>Rider ID</span><strong id="mRider">—</strong></div>
         <div class="metric"><span>Pending Offer</span><strong id="mOffer">None</strong></div>
         <button id="btnPoll" class="sec" onclick="pollOffers()" disabled>Check Offers</button>
         <button id="btnAcceptOffer" class="green" onclick="acceptOffer()" disabled>Accept Offer</button>
@@ -121,7 +125,7 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.riders[0].token}` },
         body: JSON.stringify({ lat: 12.9720, lng: 77.5950 })
       });
-      btn.textContent = '✓ All 3 Actors Ready';
+      btn.textContent = '✓ Demo Actors Ready';
       document.getElementById('mRest').textContent = actors.restaurants[0].id.slice(0, 8) + '...';
       document.getElementById('mRider').textContent = actors.riders[0].id.slice(0, 8) + '...';
       document.getElementById('btnOrder').disabled = false;
