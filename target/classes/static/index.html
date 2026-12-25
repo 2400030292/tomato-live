@@ -131,6 +131,15 @@
       document.getElementById('btnOrder').disabled = false;
     }
 
+    async function signWebhook(bodyStr) {
+      const ts = Math.floor(Date.now() / 1000);
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode('whsec_aiopen_r2_test'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${bodyStr}`));
+      const sigHex = Array.from(new Uint8Array(sigBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      return `t=${ts},v1=${sigHex}`;
+    }
+
     async function placeOrder() {
       const res = await fetch('/api/orders', {
         method: 'POST',
@@ -142,12 +151,19 @@
         })
       });
       order = await res.json();
+      const whBody = JSON.stringify({ id: 'evt_' + Date.now(), type: 'payment.succeeded', data: { order_id: order.id, amount: order.total } });
+      const sig = await signWebhook(whBody);
+      await fetch('/api/payments/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Signature': sig }, body: whBody });
+      await fetch(`/api/orders/${order.id}/status`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.restaurants[0].token}` },
+        body: JSON.stringify({ status: 'ACCEPTED' })
+      });
       document.getElementById('mOrderId').textContent = order.id.slice(0, 8) + '...';
       document.getElementById('mTotal').textContent = '₹' + order.total;
       document.getElementById('btnReady').disabled = false;
       document.getElementById('btnPoll').disabled = false;
       document.getElementById('btnAsk').disabled = false;
-      setStep(order.status);
+      setStep('ACCEPTED');
       startTracking();
     }
 
@@ -157,6 +173,7 @@
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${actors.restaurants[0].token}` },
         body: JSON.stringify({ status: 'READY' })
       });
+      setTimeout(pollOffers, 1500);
     }
 
     async function pollOffers() {
